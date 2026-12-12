@@ -101,6 +101,28 @@ Thanks [Visualizing the Loss Landscape of Neural Nets](https://arxiv.org/abs/171
 
 Thanks https://github.com/amirgholami/PyHessian for their work.
 
+`plot_hessian_spectra.py` reproduces Figure 5 of the paper (Hessian spectra of ResNet18 on CIFAR10 for SGD / SAM / SSAM). For each checkpoint it estimates the top-5 eigenvalues (power iteration), reports `lambda1` and `lambda1/lambda5`, and draws the eigenvalue density with the Lanczos algorithm (stochastic Lanczos quadrature).
+
+```bash
+python plot_hessian_spectra.py \
+    --ckpt SGD=logs/<sgd_run>/checkpoint.pth \
+           SAM=logs/<sam_run>/checkpoint.pth \
+           SSAM=logs/<ssamd_run>/checkpoint.pth \
+    --datadir [Path2Data] \
+    --out figure5.pdf
+```
+The script prints `lambda1` and `lambda1/lambda5` for every model and saves the figure to `figure5.pdf`. A GPU is used automatically if available, otherwise it falls back to CPU (much slower).
+
+Arguments of `plot_hessian_spectra.py`:
+- `--ckpt`. One or more `NAME=path/to/checkpoint.pth` pairs (required).
+- `--datadir`. Folder containing CIFAR10, the same as `--datadir` in training (required; CIFAR10 is downloaded if missing).
+- `--hessian_batch_size`. Number of training samples used to compute the Hessian. Default `50`.
+- `--mini_hessian_batch_size`. Samples per forward pass; must divide `--hessian_batch_size`. Lower it if you run out of GPU memory. Default `50`.
+- `--lanczos_iter`. Number of Lanczos iterations. Default `100`.
+- `--n_v`. Number of random starting vectors for Lanczos; larger is smoother but slower. Default `1`.
+- `--seed`. Seed for the samples used to compute the Hessian. All models share the same samples. Default `1`.
+- `--out`. Output figure path (`.pdf` / `.png`). Default `figure5.pdf`.
+
 
 ## Citation
 ```bash
